@@ -2,8 +2,8 @@
 
 /**
  * Plugin Name: Point One Nav - Admin UI
- * Description: Groups the Point One custom content types (Change Log, Competitors, Events, FAQs, GNSS Terms, Site Alerts, States) and Global Variables under a single "Point One" admin menu, and sets the admin sidebar order.
- * Version:     2.12.1
+ * Description: Groups the Point One custom content types (Change Log, Competitors, Countries, Events, FAQs, GNSS Terms, Site Alerts, States) and Global Variables under a single "Point One" admin menu, and sets the admin sidebar order.
+ * Version:     2.12.2
  * Author:      Point One Navigation
  */
 
@@ -29,7 +29,7 @@ POINT ONE POST TYPES
 --------------------------------------------------------------*/
 
 // Post types grouped under the Point One menu. Competitors, FAQs, GNSS Terms
-// (glossary_term) and States are registered in ACF > Post Types, not in code.
+// (glossary_term), States and Countries are registered in ACF > Post Types, not in code.
 // To add a new one: add it here and add a matching add_submenu_page() below.
 
 function pointone_admin_ui_post_types(): array
@@ -37,6 +37,7 @@ function pointone_admin_ui_post_types(): array
     return [
         'change_log',
         'competitors',
+        'countries',
         'event',
         'faqs',
         'glossary_term',
@@ -131,6 +132,7 @@ add_action('admin_menu', function () {
 
     add_submenu_page('pointone-cms', 'Change Log', 'Change Log', 'edit_posts', 'edit.php?post_type=change_log');
     add_submenu_page('pointone-cms', 'Competitors', 'Competitors', 'edit_posts', 'edit.php?post_type=competitors');
+    add_submenu_page('pointone-cms', 'Countries', 'Countries', 'edit_posts', 'edit.php?post_type=countries');
     add_submenu_page('pointone-cms', 'Events', 'Events', 'edit_posts', 'edit.php?post_type=event');
     add_submenu_page('pointone-cms', 'FAQs', 'FAQs', 'edit_posts', 'edit.php?post_type=faqs');
     add_submenu_page('pointone-cms', 'Global Variables', 'Global Variables', 'manage_options', 'pointone-global-variables');
