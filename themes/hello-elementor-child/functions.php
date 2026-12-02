@@ -306,7 +306,150 @@ function render_competitor_table_for_state()
     <?php
     return ob_get_clean();
 }
-add_shortcode('competitor_table', 'render_competitor_table_for_state');
+/**
+ * Country comparison table.
+ * The existing renderer remains as a temporary fallback until
+ * country-specific specifications and fields are implemented.
+ */
+function render_competitor_table_for_country()
+{
+    // Competitors are still managed independently for each State in ACF.
+    $competitors = get_field('competitors');
+    if (! is_array($competitors)) {
+        $competitors = [];
+    }
+
+    $variant = (string) get_field('rtk_variant');
+
+    if (! in_array($variant, ['A', 'B'], true)) {
+        return '<p>RTK variant is not configured for this country.</p>';
+    }
+
+    $virtual_available = ($variant === 'A');
+
+    // Fall back to stored ACF options when preview reads return empty values.
+    // This fallback applies only to the Countries comparison renderer.
+    $country_price = static function (string $key): ?float {
+        $price = pointone_state_table_price($key);
+
+        if ($price !== null || ! is_preview()) {
+            return $price;
+        }
+
+        $stored = get_option('options_' . $key, null);
+
+        return is_numeric($stored) && (float) $stored > 0
+            ? (float) $stored
+            : null;
+    };
+
+    $true_monthly    = $country_price('price_true_monthly');
+    $true_annual     = $country_price('price_true_annual');
+    $virtual_monthly = $country_price('price_virtual_monthly');
+    $virtual_annual  = $country_price('price_virtual_annual');
+
+    $rows = [
+        'Cost per device, per month'      => [
+            'acf' => 'cost_per_month',
+            'true' => pointone_state_table_price_text($true_monthly, $true_annual),
+            'virtual' => $virtual_available
+                ? pointone_state_table_price_text($virtual_monthly, $virtual_annual)
+                : 'Not available in this country',
+        ],
+        'Accuracy'                        => ['acf' => 'accuracy', 'true' => '1–2 cm', 'virtual' => '3–7 cm'],
+        'Total physical base stations'    => ['acf' => 'total_physical_base_stations', 'true' => '4,000+', 'virtual' => '4,000+'],
+        'Uptime'                          => ['acf' => 'uptime', 'true' => '99.9%', 'virtual' => '99.9%'],
+        'Coverage'                        => ['acf' => 'coverage', 'true' => 'International', 'virtual' => 'Contiguous US, UK, EU'],
+        'Global coverage'                 => ['acf' => 'global_coverage', 'true' => 'No (regional availability)', 'virtual' => 'No (regional availability)'],
+        'GraphQL API'                     => ['acf' => 'graphql_api', 'true' => 'Yes', 'virtual' => 'Yes'],
+        'Automatic base station assignment' => ['acf' => 'automated_reference_station_association', 'true' => 'Yes', 'virtual' => 'Yes'],
+        'GNSS Frequency Bands'            => ['acf' => 'gnss_frequency_bands_supported', 'true' => 'L1, L2, L5', 'virtual' => 'L1, L2, L5'],
+        'True RTK'                        => ['acf' => 'true_rtk', 'true' => 'Single baseline and Network RTK', 'virtual' => 'No (SSR-modeled, RTCM output)'],
+    ];
+
+    // Additional comparison criteria for all country pages.
+    $rows['Programmable'] = [
+        'acf' => 'programmable',
+        'true' => 'Yes',
+        'virtual' => 'Yes',
+    ];
+
+    $rows['API-friendly'] = [
+        'acf' => 'api_friendly',
+        'true' => 'Yes',
+        'virtual' => 'Yes',
+    ];
+
+    // EU-wide availability is shown on European Variant A pages.
+    $european_countries = [
+        'france', 'germany', 'spain', 'italy',
+        'united-kingdom', 'ireland', 'netherlands',
+        'poland', 'switzerland', 'denmark', 'sweden',
+    ];
+
+    $country_slug = get_post_field('post_name', get_the_ID());
+
+    if ($virtual_available && in_array($country_slug, $european_countries, true)) {
+        $rows['Coverage']['true'] = 'Pan-European (one account across borders)';
+        $rows['Coverage']['virtual'] = 'Pan-European (one account across borders)';
+
+        $rows['Available EU-wide'] = [
+            'acf' => 'available_eu_wide',
+            'true' => 'Yes',
+            'virtual' => 'Yes',
+        ];
+    }
+
+    ob_start(); ?>
+    <div class="competitor-table-outer">
+        <div class="competitor-table-wrapper">
+            <table class="competitor-table">
+                <thead>
+                    <tr>
+                        <th scope="col" class="sticky-col">Brand</th>
+                        <th scope="col" class="sticky-col">Point One RTK Network – True RTK</th>
+                        <?php if ($virtual_available) : ?><th scope="col" class="pointone-plan-virtual">Point One RTK Network – Virtual RTK</th><?php endif; ?>
+                        <?php foreach ($competitors as $comp) : ?>
+                            <th scope="col"><?php echo esc_html(get_the_title($comp)); ?></th>
+                        <?php endforeach; ?>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($rows as $label => $meta) : ?>
+                        <tr>
+                            <th scope="row" class="sticky-col"><?php echo esc_html($label); ?></th>
+                            <td class="sticky-col"><?php echo esc_html($meta['true']); ?></td>
+                            <?php if ($virtual_available) : ?>
+                            <td class="pointone-plan-virtual"><?php echo esc_html($meta['virtual']); ?></td>
+                            <?php endif; ?>
+                            <?php foreach ($competitors as $comp) : ?>
+                                <td><?php echo esc_html(pointone_state_table_competitor_value(get_field($meta['acf'], $comp->ID))); ?></td>
+                            <?php endforeach; ?>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <?php if (! $virtual_available) : ?>
+        <p class="competitor-table-availability">Virtual RTK is not available in <?php echo esc_html(get_the_title()); ?>. True RTK is the available Point One product.</p>
+    <?php endif; ?>
+    <?php
+    return ob_get_clean();
+}
+
+/** Dispatch the comparison shortcode by post type. */
+function render_competitor_table()
+{
+    if (get_post_type(get_the_ID()) === 'countries') {
+        return render_competitor_table_for_country();
+    }
+
+    return render_competitor_table_for_state();
+}
+
+add_shortcode('competitor_table', 'render_competitor_table');
+
 
 // === FAQ Accordion Shortcode ===
 function render_state_faq_accordion()
