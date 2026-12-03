@@ -437,7 +437,11 @@ function render_competitor_table_for_country()
         </div>
     </div>
     <?php if (! $virtual_available) : ?>
-        <p class="competitor-table-availability">Virtual RTK is not available in <?php echo esc_html(get_the_title()); ?>. True RTK is the available Point One product.</p>
+        <?php if ($country_slug === 'australia') : ?>
+            <p class="competitor-table-availability">Virtual RTK commercial availability in Australia has not been confirmed. True RTK is the currently listed Point One plan.</p>
+        <?php else : ?>
+            <p class="competitor-table-availability">Virtual RTK is not available in <?php echo esc_html(get_the_title()); ?>. True RTK is the available Point One product.</p>
+        <?php endif; ?>
     <?php endif; ?>
     <?php
     return ob_get_clean();
