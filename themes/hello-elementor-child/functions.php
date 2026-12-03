@@ -164,6 +164,45 @@ function render_mapbox_state_div()
 add_shortcode('state_map_div', 'render_mapbox_state_div');
 
 /**
+ * Map container for Countries.
+ * Uses country-specific ACF coordinates, ISO code and zoom.
+ * The existing States shortcode remains unchanged.
+ */
+function render_mapbox_country_div()
+{
+    $lat  = get_field('latitude');
+    $lng  = get_field('longitude');
+    $iso  = strtoupper(trim((string) get_field('map_iso')));
+    $zoom = get_field('map_zoom');
+
+    if (
+        !is_numeric($lat) ||
+        !is_numeric($lng) ||
+        !is_numeric($zoom) ||
+        (float) $lat < -90 ||
+        (float) $lat > 90 ||
+        (float) $lng < -180 ||
+        (float) $lng > 180 ||
+        (float) $zoom < 0 ||
+        (float) $zoom > 22 ||
+        !preg_match('/^[A-Z]{2}$/', $iso)
+    ) {
+        return '<p>Country map configuration is incomplete.</p>';
+    }
+
+    return sprintf(
+        '<div id="map" data-lat="%s" data-lng="%s" data-country="%s" data-iso="%s" data-zoom="%s" style="width:100%%;height:500px;"></div>',
+        esc_attr((string) $lat),
+        esc_attr((string) $lng),
+        esc_attr(get_the_title()),
+        esc_attr($iso),
+        esc_attr((string) $zoom)
+    );
+}
+add_shortcode('country_map_div', 'render_mapbox_country_div');
+
+
+/**
  * Read current per-device plan prices from the Point One Global Variables ACF
  * options page. Do not silently display obsolete prices if a value is missing.
  */
