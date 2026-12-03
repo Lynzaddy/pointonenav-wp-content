@@ -375,7 +375,7 @@ function render_competitor_table_for_country()
     ];
 
     $rows['API-friendly'] = [
-        'acf' => 'api_friendly',
+        'acf' => 'api-friendly',
         'true' => 'Yes',
         'virtual' => 'Yes',
     ];
@@ -387,14 +387,19 @@ function render_competitor_table_for_country()
         'poland', 'switzerland', 'denmark', 'sweden',
     ];
 
-    $country_slug = get_post_field('post_name', get_the_ID());
+    $country_slug = (string) get_post_field('post_name', get_the_ID());
+
+    // Draft countries may not have a slug yet.
+    if ($country_slug === '') {
+        $country_slug = sanitize_title(get_the_title(get_the_ID()));
+    }
 
     if ($virtual_available && in_array($country_slug, $european_countries, true)) {
         $rows['Coverage']['true'] = 'Pan-European (one account across borders)';
         $rows['Coverage']['virtual'] = 'Pan-European (one account across borders)';
 
         $rows['Available EU-wide'] = [
-            'acf' => 'available_eu_wide',
+            'acf' => 'available_eu-wide',
             'true' => 'Yes',
             'virtual' => 'Yes',
         ];
