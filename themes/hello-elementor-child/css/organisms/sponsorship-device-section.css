@@ -1,0 +1,89 @@
+/* ==========================================================================
+   Sponsorship Application — Works on Any Device
+
+   01. Main Section
+   02. Content Container
+   03. Responsive Layout
+   ========================================================================== */
+
+/* ==== 01. Main Section ==== */
+
+.section-container-outer.sponsorship-device-section {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 auto;
+
+    background-color: #141413 !important;
+
+    padding: 142px max(20px, calc((100% - 1200px) / 2)) !important;
+
+    box-sizing: border-box;
+}
+
+.section-container-outer.sponsorship-device-section,
+.sponsorship-device-section > .e-con-inner {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 140px !important;
+}
+
+/* ==== 02. Content Container ==== */
+
+.sponsorship-device-content {
+    width: 500px !important;
+    max-width: 100% !important;
+    flex: 0 1 500px !important;
+    min-width: 0;
+
+    padding: 20px 0 !important;
+    margin: 0 !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: stretch !important;
+
+    gap: 40px !important;
+    box-sizing: border-box;
+}
+
+/* Description — three text elements */
+
+.sponsorship-device-content > .e-con:first-child {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 16px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.sponsorship-device-content > .e-con:first-child > .elementor-widget {
+    margin: 0 !important;
+}
+
+/* ==== 03. Tablet and Mobile ==== */
+
+@media (max-width: 1199px) {
+    .section-container-outer.sponsorship-device-section {
+        padding: 60px 20px !important;
+    }
+
+    .section-container-outer.sponsorship-device-section,
+    .sponsorship-device-section > .e-con-inner {
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        align-items: stretch !important;
+        gap: 40px !important;
+    }
+
+    .sponsorship-device-content {
+        width: 100% !important;
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+        flex: none !important;
+        align-self: center !important;
+        margin: 0 auto !important;
+    }
+}

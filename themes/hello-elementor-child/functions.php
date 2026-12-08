@@ -64,6 +64,7 @@ function my_child_theme_styles()
         'organisms/homepage-hero.css',
         'organisms/rtk-comparison-table.css',
         'organisms/faq-section.css',
+        'organisms/sponsorship-device-section.css',
     ), $last);
 
     $last = $enqueue_group('utilities', array(
